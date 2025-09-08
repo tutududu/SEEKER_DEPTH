@@ -1,0 +1,29 @@
+/// signpost_distance.py
+/// functions
+
+init: assign camera parameters, publish & subscribe, other parameters.
+_get_triangle_signboard_3d_points: get signboard ID 1~5 3D points.
+_get_rhombus_signboard_3d_points: get signboard ID 6~10 3D points.
+expand_roi
+parse_detection_message
+detect_circles
+detect_ellipses
+detect_polygon_corners: contour based
+	_contour_based_corner_detection: _validate_polygon_shape
+match_points_to_reference: _sort_triangle_corners, _sort_rhombus_corners
+apply_temporal_filter, _get_filtered_distance
+
+solve_pose: solving using PnP
+process_detection: process YOLO detection and feed to respective functions
+publish_pose: publish to termianl
+draw_visualization
+publish_visualization
+
+detection_callback
+image_callback
+
+TODO:
+- Calibration of camera properly. (how to improve?)
+- Key point tracking for more fluid estimation.
+- Kalman filter may help too.
+- Look more in depth to apply_temporal_filter, _get_filtered_distance

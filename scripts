@@ -1,0 +1,40 @@
+# runs the camera and publishes the video topics
+cd ~/test_ws
+roslaunch seeker 1seeker_nodelet.launch
+rqt_image_view
+
+# stitches the 4 video topics into 1
+Ctrl+Alt+T
+cd ~/yolo_ws
+rosrun yolov8_ros stitch_views.py
+
+# runs inference and publishes bounding boxes
+rosrun yolov8_ros inference.py
+
+# calculates the distance
+rosrun yolov8_ros signpost_distance.py	# apply to stitched view incomplete...
+
+# running Livox point cloud
+roslaunch livox_ros_driver2 rviz_MID360.launch
+
+Rostopics
+/fisheye/bleft/image_raw
+/fisheye/left/image_raw
+/fisheye/right/image_raw
+/fisheye/bright/image_raw
+/stitched/image_raw
+/yolov8_pose/annotated
+/yolov8_pose/detections
+/yolov8_pose/distance
+/signpost_distance/annotated
+/livox/lidar
+
+Camera paremeters
+Intrinsics:
+[[330.211365304314,	0,		308.982098113314]
+[0,			332.13054944157,241.408245138681]
+[0,			0,		1]]
+
+Distortion:
+[-0.0219079165739399,	-0.0363912013182347,	-0.00518933829514295,	-0.00637642889064764,	0.00683806648534958]
+

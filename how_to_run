@@ -1,0 +1,43 @@
+cd ~/yolo_ws
+
+yolo task=detect mode=train model=yolov8n.pt data=dataset.yaml epochs=100 imgsz=640 batch=16
+\\ Change yolov8n.pt to yolov8m.pt or yolov8l.pt depending on your GPU capability. This creates a runs/detect/train/weights/best.pt model.
+
+\\ Some ROS packages (like ros_yolo) may need ONNX or TensorRT:
+\\ Convert to TensorRT (if using Jetson)
+yolo export model=best.pt format=engine
+
+\\ ros_yolo wrapper
+sudo apt install ros-noetic-cv-bridge ros-noetic-image-transport
+pip install ultralytics
+cd ~/yolo_ws/src
+catkin_create_pkg yolov8_ros std_msgs rospy roscpp sensor_msgs cv_bridge
+
+\\ pytorch & torchvision
+wget https://developer.download.nvidia.cn/compute/redist/jp/v512/pytorch/torch-2.1.0a0+41361538.nv23.06-cp38-cp38-linux_aarch64.whl
+pip3 install numpy torch-2.1.0a0+41361538.nv23.06-cp38-cp38-linux_aarch64.whl
+sudo apt-get update
+sudo apt-get install libjpeg-dev zlib1g-dev libopenblas-dev libavcodec-dev libavformat-dev libswscale-dev
+git clone --branch v0.16.1 https://github.com/pytorch/vision.git
+cd vision
+python3 setup.py install --user
+
+
+yolo task=pose mode=train model=yolov8m-pose.pt data=datapose.yaml epochs=100 imgsz=640 fliplr=0.0 flipud=0.0 batch=16 optimizer=Adam patience=10 device=0
+
+yolo task=pose mode=train model=/home/swarm2/yolo_ws/YOLOPose/runs/pose/train__/weights/last.pt data=datapose.yaml resume=True
+
+
+# For proper onnx runtime
+wget https://developer.download.nvidia.com/compute/redist/jp/v<JP_VERSION>/onnxruntime/onnxruntime_gpu-<VERSION>-cp38-cp38-linux_aarch64.whl
+pip install onnxruntime_gpu-*.whl
+
+CUDA version: 11.4
+To check the CUDA-related info:
+```bash
+cd /usr/local/cuda/samples/1_Utilities/deviceQuery
+sudo make
+./deviceQuery 
+```
+
+LD_PRELOAD=/lib/aarch64-linux-gnu/libffi.so.7 rosrun yolov8_ros inference.py
